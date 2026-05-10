@@ -1,9 +1,43 @@
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { artworks } from "../data/artworks";
 
 const featuredWorks = artworks.filter((item) => item.featured).slice(0, 3);
 
 export function HomePage() {
+  const [lightboxId, setLightboxId] = useState<string | null>(null);
+  const [isLightboxClosing, setIsLightboxClosing] = useState(false);
+  const closeTimeoutRef = useRef<number | null>(null);
+
+  const lightboxItem = featuredWorks.find((item) => item.id === lightboxId) ?? null;
+
+  useEffect(() => {
+    return () => {
+      if (closeTimeoutRef.current !== null) {
+        window.clearTimeout(closeTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  const openLightbox = (id: string) => {
+    if (closeTimeoutRef.current !== null) {
+      window.clearTimeout(closeTimeoutRef.current);
+      closeTimeoutRef.current = null;
+    }
+    setIsLightboxClosing(false);
+    setLightboxId(id);
+  };
+
+  const closeLightbox = () => {
+    if (!lightboxId || isLightboxClosing) return;
+    setIsLightboxClosing(true);
+    closeTimeoutRef.current = window.setTimeout(() => {
+      setLightboxId(null);
+      setIsLightboxClosing(false);
+      closeTimeoutRef.current = null;
+    }, 220);
+  };
+
   return (
     <>
       <section className="hero-section">
@@ -33,7 +67,7 @@ export function HomePage() {
 
       <section className="statement-section">
         <div>
-          <h2>Artist Statement</h2>
+          <h2>About Taylor</h2>
           <p>
             Taylor Squire is an artist from Baldwin Park, Florida. Her work consists of victorian and gothic influenced dark romantic paintings, often featuring themes of pop culture and symbolism. Taylor's art is designed for collectors who want atmosphere, story, and old-world drama in contemporary spaces. Her pieces are created using oil, acrylic, and mixed media on canvas. Taylor's work has been featured in several exhibitions and is held in private collections across the United States.
           </p>
@@ -50,27 +84,73 @@ export function HomePage() {
         <div className="card-grid">
           {featuredWorks.map((piece) => (
             <article className="art-card" key={piece.id}>
-              <img src={piece.image} alt={piece.title} loading="lazy" />
-              <div className="art-card-body">
-                <h3>{piece.title}</h3>
-                <p>{piece.medium}</p>
-                <div className="art-meta">
-                  <span>${piece.price.toLocaleString()}</span>
-                  <span
-                    className={
-                      piece.availability === "Available"
-                        ? "status status-available"
-                        : "status"
-                    }
-                  >
-                    {piece.availability}
-                  </span>
+              <button
+                className="art-card-button"
+                type="button"
+                onClick={() => openLightbox(piece.id)}
+                aria-label={`Open ${piece.title}`}
+              >
+                <img src={piece.image} alt={piece.title} loading="lazy" />
+                <div className="art-card-body">
+                  <h3>{piece.title}</h3>
+                  <p>{piece.medium}</p>
+                  <div className="art-meta">
+                    <span>${piece.price.toLocaleString()}</span>
+                    <span
+                      className={
+                        piece.availability === "Available"
+                          ? "status status-available"
+                          : "status"
+                      }
+                    >
+                      {piece.availability}
+                    </span>
+                  </div>
                 </div>
-              </div>
+              </button>
             </article>
           ))}
         </div>
       </section>
+
+      {lightboxItem && (
+        <div
+          className={`lightbox${isLightboxClosing ? " is-closing" : ""}`}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${lightboxItem.title} preview`}
+          onClick={closeLightbox}
+        >
+          <div className="lightbox-inner" onClick={(event) => event.stopPropagation()}>
+            <div className="lightbox-header">
+              <button
+                className="lightbox-close"
+                type="button"
+                aria-label="Close preview"
+                onClick={closeLightbox}
+              />
+            </div>
+            <img src={lightboxItem.image} alt={lightboxItem.title} />
+            <h2>{lightboxItem.title}</h2>
+            <p>{lightboxItem.description}</p>
+            <p>
+              {lightboxItem.medium} · {lightboxItem.dimensions} · {lightboxItem.year}
+            </p>
+            <div className="art-meta">
+              <span>${lightboxItem.price.toLocaleString()}</span>
+              <span
+                className={
+                  lightboxItem.availability === "Available"
+                    ? "status status-available"
+                    : "status"
+                }
+              >
+                {lightboxItem.availability}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
 
       <section className="contact-section" id="contact">
         <div>

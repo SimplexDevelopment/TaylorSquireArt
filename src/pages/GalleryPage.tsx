@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { artworks } from "../data/artworks";
 
 type MediumFilter = "All" | "Oil" | "Acrylic" | "Mixed Media";
@@ -6,6 +6,8 @@ type MediumFilter = "All" | "Oil" | "Acrylic" | "Mixed Media";
 export function GalleryPage() {
   const [filter, setFilter] = useState<MediumFilter>("All");
   const [lightboxId, setLightboxId] = useState<string | null>(null);
+  const [isLightboxClosing, setIsLightboxClosing] = useState(false);
+  const closeTimeoutRef = useRef<number | null>(null);
 
   const filtered = useMemo(() => {
     const byMedium =
@@ -17,6 +19,33 @@ export function GalleryPage() {
   }, [filter]);
 
   const lightboxItem = filtered.find((item) => item.id === lightboxId) ?? null;
+
+  useEffect(() => {
+    return () => {
+      if (closeTimeoutRef.current !== null) {
+        window.clearTimeout(closeTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  const openLightbox = (id: string) => {
+    if (closeTimeoutRef.current !== null) {
+      window.clearTimeout(closeTimeoutRef.current);
+      closeTimeoutRef.current = null;
+    }
+    setIsLightboxClosing(false);
+    setLightboxId(id);
+  };
+
+  const closeLightbox = () => {
+    if (!lightboxId || isLightboxClosing) return;
+    setIsLightboxClosing(true);
+    closeTimeoutRef.current = window.setTimeout(() => {
+      setLightboxId(null);
+      setIsLightboxClosing(false);
+      closeTimeoutRef.current = null;
+    }, 220);
+  };
 
   return (
     <section className="gallery-section">
@@ -43,55 +72,56 @@ export function GalleryPage() {
         {filtered.map((piece) => (
           <article className="art-card" key={piece.id}>
             <button
-              className="image-button"
+              className="art-card-button"
               type="button"
-              onClick={() => setLightboxId(piece.id)}
+              onClick={() => openLightbox(piece.id)}
               aria-label={`Open ${piece.title}`}
             >
               <img src={piece.image} alt={piece.title} loading="lazy" />
+              <div className="art-card-body">
+                <div className="art-card-title-row">
+                  <h2>{piece.title}</h2>
+                  <span>{piece.year}</span>
+                </div>
+                <p>{piece.description}</p>
+                <p>
+                  {piece.medium} · {piece.dimensions}
+                </p>
+                <div className="art-meta">
+                  <span>${piece.price.toLocaleString()}</span>
+                  <span
+                    className={
+                      piece.availability === "Available"
+                        ? "status status-available"
+                        : "status"
+                    }
+                  >
+                    {piece.availability}
+                  </span>
+                </div>
+              </div>
             </button>
-            <div className="art-card-body">
-              <div className="art-card-title-row">
-                <h2>{piece.title}</h2>
-                <span>{piece.year}</span>
-              </div>
-              <p>{piece.description}</p>
-              <p>
-                {piece.medium} · {piece.dimensions}
-              </p>
-              <div className="art-meta">
-                <span>${piece.price.toLocaleString()}</span>
-                <span
-                  className={
-                    piece.availability === "Available"
-                      ? "status status-available"
-                      : "status"
-                  }
-                >
-                  {piece.availability}
-                </span>
-              </div>
-            </div>
           </article>
         ))}
       </div>
 
       {lightboxItem && (
         <div
-          className="lightbox"
+          className={`lightbox${isLightboxClosing ? " is-closing" : ""}`}
           role="dialog"
           aria-modal="true"
           aria-label={`${lightboxItem.title} preview`}
-          onClick={() => setLightboxId(null)}
+          onClick={closeLightbox}
         >
           <div className="lightbox-inner" onClick={(event) => event.stopPropagation()}>
-            <button
-              className="lightbox-close"
-              type="button"
-              onClick={() => setLightboxId(null)}
-            >
-              Close
-            </button>
+            <div className="lightbox-header">
+              <button
+                className="lightbox-close"
+                type="button"
+                aria-label="Close preview"
+                onClick={closeLightbox}
+              />
+            </div>
             <img src={lightboxItem.image} alt={lightboxItem.title} />
             <h2>{lightboxItem.title}</h2>
             <p>{lightboxItem.description}</p>
