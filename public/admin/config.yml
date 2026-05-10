@@ -1,0 +1,94 @@
+backend:
+  name: git-gateway
+  branch: main
+
+# Where Decap saves uploaded images in the repo
+media_folder: "public/uploads"
+# Where the site references those images at runtime
+public_folder: "/uploads"
+
+# Show a friendly publish workflow (drafts → review → publish)
+publish_mode: simple
+
+site_url: https://taylorsquireart.com
+display_url: https://taylorsquireart.com
+logo_url: /smoke-texture.svg
+
+collections:
+  - name: "artworks"
+    label: "Artworks"
+    label_singular: "Artwork"
+    folder: "src/content/artworks"
+    create: true
+    delete: true
+    slug: "{{slug}}"
+    extension: "json"
+    format: "json"
+    identifier_field: "title"
+    summary: "{{title}} — ${{price}} · {{availability}}"
+    sortable_fields: ["order", "year", "title", "price"]
+    view_filters:
+      - label: "Available"
+        field: availability
+        pattern: "Available"
+      - label: "Sold"
+        field: availability
+        pattern: "Sold"
+      - label: "Featured on Home"
+        field: featured
+        pattern: true
+    fields:
+      - { name: "id", label: "URL ID (lowercase, no spaces, no symbols)", widget: "string", hint: "Used internally. Example: veil-of-thorns. Do not change after publishing." }
+      - { name: "title", label: "Title", widget: "string" }
+      - { name: "image", label: "Artwork Image", widget: "image", choose_url: true, hint: "Upload a high-quality photo of the piece. Landscape or square works best." }
+      - { name: "price", label: "Price (USD, whole dollars)", widget: "number", value_type: "int", min: 0, step: 1 }
+      - { name: "dimensions", label: "Dimensions", widget: "string", hint: "Example: 24 x 36 in" }
+      - { name: "medium", label: "Medium", widget: "select", options: ["Oil", "Acrylic", "Mixed Media"] }
+      - { name: "year", label: "Year", widget: "number", value_type: "int", min: 1900, max: 2100, step: 1 }
+      - { name: "availability", label: "Availability", widget: "select", options: ["Available", "Sold"], default: "Available" }
+      - { name: "description", label: "Short Description", widget: "text" }
+      - { name: "featured", label: "Show on Home page (Featured Works)", widget: "boolean", default: false }
+      - { name: "order", label: "Display Order (lower numbers appear first)", widget: "number", value_type: "int", default: 100, hint: "Use this to reorder Featured Works on the Home page." }
+
+  - name: "site"
+    label: "Site Text"
+    files:
+      - name: "site"
+        label: "Home & Gallery Text"
+        file: "src/content/site.json"
+        format: "json"
+        fields:
+          - label: "Hero (top of Home page)"
+            name: "hero"
+            widget: "object"
+            fields:
+              - { name: "eyebrow", label: "Eyebrow (small label above headline)", widget: "string" }
+              - { name: "headline", label: "Main Headline", widget: "string" }
+              - { name: "copy", label: "Subheading", widget: "text" }
+              - { name: "primaryCtaLabel", label: "Primary Button Text", widget: "string" }
+              - { name: "secondaryCtaLabel", label: "Secondary Button Text", widget: "string" }
+          - label: "About Taylor"
+            name: "about"
+            widget: "object"
+            fields:
+              - { name: "heading", label: "Heading", widget: "string" }
+              - { name: "body", label: "Body Text", widget: "text" }
+          - label: "Featured Works Section"
+            name: "featured"
+            widget: "object"
+            fields:
+              - { name: "heading", label: "Heading", widget: "string" }
+              - { name: "linkLabel", label: "Link Label", widget: "string" }
+          - label: "Contact Section"
+            name: "contact"
+            widget: "object"
+            fields:
+              - { name: "heading", label: "Heading", widget: "string" }
+              - { name: "body", label: "Body Text", widget: "text" }
+          - label: "Gallery Page"
+            name: "gallery"
+            widget: "object"
+            fields:
+              - { name: "eyebrow", label: "Eyebrow", widget: "string" }
+              - { name: "heading", label: "Heading", widget: "string" }
+              - { name: "filterLabel", label: "Filter Label", widget: "string" }

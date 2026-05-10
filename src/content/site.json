@@ -1,0 +1,26 @@
+{
+  "hero": {
+    "eyebrow": "Taylor Squire Art",
+    "headline": "Dark romantic paintings with gothic and victorian influence.",
+    "copy": "Original pieces designed for collectors who want atmosphere, story, and old-world drama in contemporary spaces.",
+    "primaryCtaLabel": "Enter Gallery",
+    "secondaryCtaLabel": "Ask About a Piece"
+  },
+  "about": {
+    "heading": "About Taylor",
+    "body": "Taylor Squire is an artist from Baldwin Park, Florida. Her work consists of victorian and gothic influenced dark romantic paintings, often featuring themes of pop culture and symbolism. Taylor's art is designed for collectors who want atmosphere, story, and old-world drama in contemporary spaces. Her pieces are created using oil, acrylic, and mixed media on canvas. Taylor's work has been featured in several exhibitions and is held in private collections across the United States."
+  },
+  "featured": {
+    "heading": "Featured Works",
+    "linkLabel": "View full collection"
+  },
+  "contact": {
+    "heading": "Contact",
+    "body": "Interested in an available piece, commission availability, or studio updates? Send a message and Taylor will reply directly."
+  },
+  "gallery": {
+    "eyebrow": "Gallery",
+    "heading": "Original artwork collection",
+    "filterLabel": "Filter by medium"
+  }
+}

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { artworks } from "../data/artworks";
+import { site } from "../data/site";
 
 type MediumFilter = "All" | "Oil" | "Acrylic" | "Mixed Media";
 
@@ -51,11 +52,11 @@ export function GalleryPage() {
     <section className="gallery-section">
       <div className="section-header gallery-header">
         <div>
-          <p className="eyebrow">Gallery</p>
-          <h1>Original artwork collection</h1>
+          <p className="eyebrow">{site.gallery.eyebrow}</p>
+          <h1>{site.gallery.heading}</h1>
         </div>
         <label className="filter-control">
-          Filter by medium
+          {site.gallery.filterLabel}
           <select
             value={filter}
             onChange={(event) => setFilter(event.target.value as MediumFilter)}

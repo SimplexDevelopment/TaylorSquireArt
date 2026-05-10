@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Taylor Squire Art — Admin</title>
+    <link rel="icon" href="/smoke-texture.svg" />
+    <style>
+      html, body { background: #0c0a0d; color: #efe7d8; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+      .tsa-pre-login {
+        max-width: 480px;
+        margin: 12vh auto;
+        padding: 36px 32px 32px;
+        background: #161217;
+        border: 1px solid #2a2230;
+        border-radius: 14px;
+        text-align: center;
+        box-shadow: 0 30px 80px rgba(0,0,0,0.55);
+      }
+      .tsa-pre-login h1 { margin: 0 0 6px; font-size: 22px; letter-spacing: 0.04em; font-weight: 600; }
+      .tsa-pre-login p  { margin: 0 0 22px; font-size: 14px; line-height: 1.55; color: #b8a99a; }
+      .tsa-pre-login button {
+        background: linear-gradient(180deg, #d8c69a, #b39264);
+        color: #1a1118;
+        border: none;
+        padding: 12px 22px;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+      .tsa-pre-login button:hover { filter: brightness(1.06); }
+      .tsa-pre-login label.remember {
+        display: flex; align-items: center; justify-content: center;
+        gap: 8px; margin: 18px 0 4px; font-size: 13px; color: #c9bdae; cursor: pointer;
+      }
+      .tsa-hint { font-size: 12px; color: #7c6f63; margin-top: 18px; }
+    </style>
+  </head>
+  <body>
+    <!-- Pre-login screen with Remember-this-device toggle -->
+    <div id="tsa-pre-login" class="tsa-pre-login">
+      <h1>Taylor Squire Art — Admin</h1>
+      <p>Sign in with the email link sent to your inbox to manage artworks and site text.</p>
+      <button id="tsa-login-btn" type="button">Sign in by email</button>
+      <label class="remember">
+        <input type="checkbox" id="tsa-remember" checked />
+        Remember this device
+      </label>
+      <div class="tsa-hint">Uncheck "Remember this device" on shared or public computers.</div>
+    </div>
+
+    <!-- Netlify Identity widget (handles invite + magic-link confirmation links) -->
+    <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+
+    <script>
+      (function () {
+        var REMEMBER_KEY = "tsa.rememberDevice";
+        var rememberInput = document.getElementById("tsa-remember");
+        var loginBtn = document.getElementById("tsa-login-btn");
+        var pre = document.getElementById("tsa-pre-login");
+
+        // Restore last preference
+        try {
+          var saved = localStorage.getItem(REMEMBER_KEY);
+          if (saved === "false") rememberInput.checked = false;
+        } catch (e) {}
+
+        function applyPersistencePreference() {
+          var remember = rememberInput.checked;
+          try { localStorage.setItem(REMEMBER_KEY, remember ? "true" : "false"); } catch (e) {}
+          // If user does NOT want to be remembered, clear the GoTrue token from localStorage
+          // after this session by listening for unload. Decap stores its own session in
+          // sessionStorage, but Netlify Identity persists in localStorage by default.
+          if (!remember) {
+            window.addEventListener("pagehide", function () {
+              try {
+                Object.keys(localStorage).forEach(function (k) {
+                  if (k.indexOf("gotrue") === 0 || k.indexOf("nf-jwt") === 0) {
+                    localStorage.removeItem(k);
+                  }
+                });
+              } catch (e) {}
+            });
+          }
+        }
+
+        if (window.netlifyIdentity) {
+          window.netlifyIdentity.on("init", function (user) {
+            if (user) {
+              // Already signed in — go straight to CMS
+              pre.style.display = "none";
+              loadDecap();
+            }
+          });
+
+          window.netlifyIdentity.on("login", function () {
+            applyPersistencePreference();
+            pre.style.display = "none";
+            loadDecap();
+            window.netlifyIdentity.close();
+          });
+
+          window.netlifyIdentity.on("logout", function () {
+            // Clear any remembered tokens and reload to login screen
+            try {
+              Object.keys(localStorage).forEach(function (k) {
+                if (k.indexOf("gotrue") === 0 || k.indexOf("nf-jwt") === 0) {
+                  localStorage.removeItem(k);
+                }
+              });
+            } catch (e) {}
+            location.reload();
+          });
+        }
+
+        loginBtn.addEventListener("click", function () {
+          applyPersistencePreference();
+          if (window.netlifyIdentity) {
+            window.netlifyIdentity.open("login");
+          }
+        });
+
+        function loadDecap() {
+          if (window.__tsaDecapLoaded) return;
+          window.__tsaDecapLoaded = true;
+          var s = document.createElement("script");
+          s.src = "https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js";
+          document.body.appendChild(s);
+        }
+      })();
+    </script>
+  </body>
+</html>

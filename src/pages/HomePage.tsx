@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { artworks } from "../data/artworks";
+import { site } from "../data/site";
 
 const featuredWorks = artworks.filter((item) => item.featured).slice(0, 3);
 
@@ -42,18 +43,15 @@ export function HomePage() {
     <>
       <section className="hero-section">
         <div className="hero-content">
-          <p className="eyebrow">Taylor Squire Art</p>
-          <h1>Dark romantic paintings with gothic and victorian influence.</h1>
-          <p className="hero-copy">
-            Original pieces designed for collectors who want atmosphere, story, and
-            old-world drama in contemporary spaces.
-          </p>
+          <p className="eyebrow">{site.hero.eyebrow}</p>
+          <h1>{site.hero.headline}</h1>
+          <p className="hero-copy">{site.hero.copy}</p>
           <div className="hero-actions">
             <Link className="btn btn-cta" to="/gallery">
-              Enter Gallery
+              {site.hero.primaryCtaLabel}
             </Link>
             <a className="btn btn-ghost" href="#contact">
-              Ask About a Piece
+              {site.hero.secondaryCtaLabel}
             </a>
           </div>
         </div>
@@ -67,18 +65,16 @@ export function HomePage() {
 
       <section className="statement-section">
         <div>
-          <h2>About Taylor</h2>
-          <p>
-            Taylor Squire is an artist from Baldwin Park, Florida. Her work consists of victorian and gothic influenced dark romantic paintings, often featuring themes of pop culture and symbolism. Taylor's art is designed for collectors who want atmosphere, story, and old-world drama in contemporary spaces. Her pieces are created using oil, acrylic, and mixed media on canvas. Taylor's work has been featured in several exhibitions and is held in private collections across the United States.
-          </p>
+          <h2>{site.about.heading}</h2>
+          <p>{site.about.body}</p>
         </div>
       </section>
 
       <section className="featured-section">
         <div className="section-header">
-          <h2>Featured Works</h2>
+          <h2>{site.featured.heading}</h2>
           <Link className="text-link" to="/gallery">
-            View full collection
+            {site.featured.linkLabel}
           </Link>
         </div>
         <div className="card-grid">
@@ -154,11 +150,8 @@ export function HomePage() {
 
       <section className="contact-section" id="contact">
         <div>
-          <h2>Contact</h2>
-          <p>
-            Interested in an available piece, commission availability, or studio
-            updates? Send a message and Taylor will reply directly.
-          </p>
+          <h2>{site.contact.heading}</h2>
+          <p>{site.contact.body}</p>
         </div>
         <form
           className="contact-form"
