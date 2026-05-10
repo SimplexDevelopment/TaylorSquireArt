@@ -1,0 +1,39 @@
+{
+  "name": "taylorsquireart",
+  "version": "1.0.0",
+  "description": "Taylor Squire Art website",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SimplexDevelopment/TaylorSquireArt.git"
+  },
+  "keywords": [
+    "art",
+    "portfolio",
+    "netlify",
+    "react"
+  ],
+  "author": "Taylor Squire Art",
+  "license": "UNLICENSED",
+  "bugs": {
+    "url": "https://github.com/SimplexDevelopment/TaylorSquireArt/issues"
+  },
+  "homepage": "https://github.com/SimplexDevelopment/TaylorSquireArt#readme",
+  "dependencies": {
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6",
+    "react-router-dom": "^6.26.2"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^6.0.3",
+    "vite": "^5.4.19"
+  }
+}
