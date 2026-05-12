@@ -55,11 +55,8 @@ export function HomePage() {
             </a>
           </div>
         </div>
-        <aside className="portrait-placeholder" aria-label="Artist portrait placeholder">
-          <div className="portrait-placeholder-inner">
-            <span className="portrait-badge">Portrait Placeholder</span>
-            <p>Artist portrait image goes here.</p>
-          </div>
+        <aside className="portrait-placeholder" aria-label="Artist portrait">
+          <img className="portrait-img" src="/arthaus/artist-image.jfif" alt="Taylor Squire" />
         </aside>
       </section>
 

@@ -86,13 +86,7 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
 
 function runSmoke(canvas: HTMLCanvasElement | null, onComplete?: () => void) {
   if (!canvas) return;
-  const ctx =
-    (canvas.getContext("2d", {
-      alpha: true,
-      desynchronized: true,
-      colorSpace: "display-p3",
-    } as unknown as CanvasRenderingContext2DSettings) as CanvasRenderingContext2D | null) ??
-    canvas.getContext("2d");
+  const ctx = canvas.getContext("2d", { alpha: true });
   if (!ctx) return;
 
   const dpr = Math.min(2, window.devicePixelRatio || 1);
